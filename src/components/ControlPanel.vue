@@ -11,6 +11,7 @@ const { state, difficulty, flagsLeft, time } = defineProps<{
 
 const emit = defineEmits<{
   restart: [value: Difficulty]
+  openScoresModal: []
 }>()
 
 function onDifficultyChange(event: Event) {
@@ -31,6 +32,8 @@ function onDifficultyChange(event: Event) {
       <option value="normal">medium</option>
       <option value="hard">hard</option>
     </select>
+
+    <button class="" @click="emit('openScoresModal')">show scores</button>
   </div>
   <div class="controls">
     <span class="controls__counter">{{ String(flagsLeft).padStart(3, '0') }}</span>
@@ -46,6 +49,8 @@ function onDifficultyChange(event: Event) {
 <style scoped>
 .difficulty-select {
   background: var(--bg-color);
+  display: flex;
+  justify-content: space-between;
 }
 
 .controls {
