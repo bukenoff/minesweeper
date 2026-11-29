@@ -10,7 +10,6 @@ import { useBoard } from './stores/board'
 import { useTimer } from './composables/useTimer'
 import ScoresPrompt from './components/ScoresPrompt.vue'
 import { useScores } from './stores/scores'
-import { ref } from 'vue'
 
 const boardStore = useBoard()
 const timerStore = useTimer(() => boardStore.state)
@@ -32,6 +31,9 @@ const scoresStore = useScores()
   </BoardWrapper>
 
   <Dialog v-model="scoresStore.showScoresPrompt">
-    <ScoresPrompt @close="scoresStore.closeScoresModal"></ScoresPrompt>
+    <ScoresPrompt
+      @close="scoresStore.closeScoresModal"
+      :scoresByDifficulty="scoresStore.scoresByDifficulty"
+    ></ScoresPrompt>
   </Dialog>
 </template>

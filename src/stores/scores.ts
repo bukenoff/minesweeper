@@ -1,30 +1,36 @@
 import type { Difficulty } from '@/models/minesweeper'
+import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 
-type Score = {
+export type Score = {
   name: string
   time: number
 }
 
-type ScoresByDifficulty = Record<Difficulty, Score[]>
+export type ScoresByDifficulty = Record<Difficulty, Score[]>
 
 export const useScores = defineStore('scores', () => {
   const showScoresPrompt = ref(false)
 
-  const scoresByDifficulty = reactive<ScoresByDifficulty>({
-    easy: [],
-    normal: [],
-    hard: [],
-  })
+  const scoresByDifficulty = useStorage<ScoresByDifficulty>(
+    'scores',
+    {
+      easy: [],
+      normal: [],
+      hard: [],
+    },
+    localStorage,
+    { mergeDefaults: true },
+  )
 
   function isTopScore(difficulty: Difficulty, score: Score): boolean {
-    if (scoresByDifficulty[difficulty].length < 5) {
+    if (scoresByDifficulty.value[difficulty].length < 5) {
       return true
     }
 
     let result = false
-    for (const topScore of scoresByDifficulty[difficulty]) {
+    for (const topScore of scoresByDifficulty.value[difficulty]) {
       if (topScore.time > score.time) {
         result = true
         break
@@ -35,20 +41,16 @@ export const useScores = defineStore('scores', () => {
   }
 
   function addTopScore(difficulty: Difficulty, score: Score): void {
-    for (let i = 0; i < scoresByDifficulty[difficulty].length; i++) {
-      const currentScore = scoresByDifficulty[difficulty][i]
+    for (let i = 0; i < scoresByDifficulty.value[difficulty].length; i++) {
+      const currentScore = scoresByDifficulty.value[difficulty][i]
 
       if (!currentScore) continue
 
       if (currentScore.time > score.time) {
-        scoresByDifficulty[difficulty][i] = score
+        scoresByDifficulty.value[difficulty][i] = score
         break
       }
     }
-  }
-
-  function toggleVisibility(value: boolean) {
-    showScoresPrompt.value = !value
   }
 
   function openScoresModal() {
@@ -60,10 +62,10 @@ export const useScores = defineStore('scores', () => {
   }
 
   return {
+    scoresByDifficulty,
     isTopScore,
     addTopScore,
     showScoresPrompt,
-    toggleVisibility,
     openScoresModal,
     closeScoresModal,
   }
