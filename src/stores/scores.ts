@@ -25,19 +25,11 @@ export const useScores = defineStore('scores', () => {
   )
 
   function isTopScore(difficulty: Difficulty, score: Score): boolean {
-    if (scoresByDifficulty.value[difficulty].length < 5) {
+    const list = scoresByDifficulty.value[difficulty]
+    if (list.length < 5) {
       return true
     }
-
-    let result = false
-    for (const topScore of scoresByDifficulty.value[difficulty]) {
-      if (topScore.time > score.time) {
-        result = true
-        break
-      }
-    }
-
-    return result
+    return score.time < list[list.length - 1]!.time
   }
 
   function addTopScore(difficulty: Difficulty, score: Score): void {

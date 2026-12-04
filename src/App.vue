@@ -6,14 +6,10 @@ import BoardWrapper from './components/BoardWrapper.vue'
 import Dialog from './components/ui/Dialog.vue'
 
 import './style.css'
-import { useBoard } from './stores/board'
-import { useTimer } from './composables/useTimer'
+import { useGameSession } from './composables/useGameSession'
 import ScoresPrompt from './components/ScoresPrompt.vue'
-import { useScores } from './stores/scores'
 
-const boardStore = useBoard()
-const timerStore = useTimer(() => boardStore.state)
-const scoresStore = useScores()
+const { board: boardStore, timer: timerStore, scores: scoresStore } = useGameSession()
 </script>
 
 <template>
@@ -23,7 +19,7 @@ const scoresStore = useScores()
       :state="boardStore.state"
       :difficulty="boardStore.difficulty"
       :flagsLeft="boardStore.flagsLeft"
-      :time="timerStore.time.value"
+      :time="timerStore.time"
       @restart="boardStore.restart"
       @openScoresModal="scoresStore.openScoresModal"
     ></ControlPanel>
